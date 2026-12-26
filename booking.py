@@ -87,6 +87,32 @@ def calculate_tax(price: float, country: str) -> float:
     return round(price * rate, 2)
 
 
+def calculate_final_price(base_price: float, nights: int, guests: int,
+                          month: int, country: str) -> float:
+    """Calculate the final trip price including seasonal discount and tax.
+
+    Tax is charged on the price after the seasonal discount is applied.
+
+    Args:
+        base_price: Nightly rate per person in USD.
+        nights: Number of nights to stay.
+        guests: Number of guests.
+        month: Month of travel as an integer (1=January, 12=December).
+        country: Destination country name (e.g. 'france', 'japan').
+
+    Returns:
+        Final price as a float, rounded to 2 decimal places.
+
+    Raises:
+        ValueError: If nights or guests is zero or less, month is not
+            between 1 and 12, or country is not in the supported list.
+    """
+    total_price = calculate_total_price(base_price, nights, guests)
+    discounted_price = apply_seasonal_discount(total_price, month)
+    tax = calculate_tax(discounted_price, country)
+    return round(discounted_price + tax, 2)
+
+
 def get_price_category(total_price: float) -> str:
     """Categorise a trip by total price.
 
