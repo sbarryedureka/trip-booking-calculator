@@ -6,6 +6,7 @@ from booking import (
     calculate_total_price,
     apply_seasonal_discount,
     calculate_tax,
+    calculate_final_price,
     get_price_category,
     format_booking_summary,
 )
@@ -85,3 +86,37 @@ def test_calculate_tax_unknown_country_raises():
     """Unknown country must raise ValueError."""
     with pytest.raises(ValueError):
         calculate_tax(500, "mars")
+
+
+# ── calculate_final_price Tests ───────────────────────────────────────────────
+
+def test_calculate_final_price_applies_discount_and_tax():
+    """$600 in January is $510 after discount, plus 20% tax = $612."""
+    assert calculate_final_price(100, 3, 2, 1, "france") == 612.0
+
+
+def test_calculate_final_price_month_without_discount():
+    """July has no discount — $600 plus 10% tax = $660."""
+    assert calculate_final_price(100, 3, 2, 7, "japan") == 660.0
+
+
+def test_calculate_final_price_country_is_case_insensitive():
+    """Capitalised country names must be accepted."""
+    assert calculate_final_price(100, 3, 2, 1, "France") == 612.0
+
+
+@pytest.mark.parametrize(
+    "nights, guests, month, country, message",
+    [
+        (0, 2, 1, "france", "nights"),
+        (3, 0, 1, "france", "guests"),
+        (3, 2, 13, "france", "month"),
+        (3, 2, 1, "mars", "not a supported country"),
+    ],
+)
+def test_calculate_final_price_invalid_input_raises(
+    nights: int, guests: int, month: int, country: str, message: str
+) -> None:
+    """Each invalid input must raise ValueError naming the problem."""
+    with pytest.raises(ValueError, match=message):
+        calculate_final_price(100, nights, guests, month, country)
